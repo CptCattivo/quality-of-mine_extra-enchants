@@ -5,6 +5,8 @@
 		"qualityofmine:healing",
 		"qualityofmine:double_jump",
 		"qualityofmine:night_vision",
-		"qualityofmine:saturation"
+		"qualityofmine:saturation",
+		"qualityofmine:tree_feller",
+		"qualityofmine:vein_miner"
 	]
 }

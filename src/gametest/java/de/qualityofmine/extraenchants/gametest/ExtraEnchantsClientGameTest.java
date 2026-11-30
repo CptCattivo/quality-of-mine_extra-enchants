@@ -38,6 +38,7 @@ import net.minecraft.util.RandomSource;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.effect.MobEffects;
+import net.minecraft.world.entity.Display;
 import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.EntityTypes;
@@ -54,6 +55,7 @@ import net.minecraft.world.inventory.AnvilMenu;
 import net.minecraft.world.inventory.ContainerInput;
 import net.minecraft.world.inventory.ContainerLevelAccess;
 import net.minecraft.world.inventory.Slot;
+import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.crafting.CraftingInput;
@@ -67,6 +69,7 @@ import net.minecraft.world.item.enchantment.Enchantments;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.CropBlock;
 import net.minecraft.world.level.block.FarmlandBlock;
+import net.minecraft.world.level.block.LeavesBlock;
 import net.minecraft.world.level.block.entity.FurnaceBlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.AABB;
@@ -125,6 +128,8 @@ public final class ExtraEnchantsClientGameTest implements FabricClientGameTest {
 			testHealing(context, server);
 			testNightVision(context, server);
 			testSaturation(context, server);
+			testTreeFeller(context, server);
+			testVeinMiner(context, server);
 			testElytraArmor(context, server);
 		}
 	}
@@ -137,6 +142,8 @@ public final class ExtraEnchantsClientGameTest implements FabricClientGameTest {
 			Holder.Reference<Enchantment> doubleJump = enchantments.getOrThrow(ModEnchantments.DOUBLE_JUMP);
 			Holder.Reference<Enchantment> nightVision = enchantments.getOrThrow(ModEnchantments.NIGHT_VISION);
 			Holder.Reference<Enchantment> saturation = enchantments.getOrThrow(ModEnchantments.SATURATION);
+			Holder.Reference<Enchantment> treeFeller = enchantments.getOrThrow(ModEnchantments.TREE_FELLER);
+			Holder.Reference<Enchantment> veinMiner = enchantments.getOrThrow(ModEnchantments.VEIN_MINER);
 
 			check(swiftness.value().getMaxLevel() == 3, "Schnelligkeit hat die Stufen I bis III");
 			check(swiftness.value().getWeight() == 2, "Schnelligkeit hat Gewicht 2");
@@ -153,6 +160,12 @@ public final class ExtraEnchantsClientGameTest implements FabricClientGameTest {
 			check(saturation.value().getMaxLevel() == 3, "Sättigung hat die Stufen I bis III");
 			check(saturation.value().canEnchant(new ItemStack(Items.DIAMOND_HELMET)), "Sättigung passt auf den Helm");
 			check(nightVision.value().getWeight() == 2 && saturation.value().getWeight() == 2, "Nachtsicht und Sättigung haben Gewicht 2");
+			check(treeFeller.value().getMaxLevel() == 1 && treeFeller.value().getWeight() == 1, "Baumschubser hat eine Stufe und Gewicht 1 wie Behutsamkeit");
+			check(treeFeller.value().canEnchant(new ItemStack(Items.IRON_AXE)), "Baumschubser passt auf Äxte");
+			check(!treeFeller.value().canEnchant(new ItemStack(Items.IRON_PICKAXE)), "Baumschubser passt nicht auf Spitzhacken");
+			check(veinMiner.value().getMaxLevel() == 1 && veinMiner.value().getWeight() == 1, "Bergmann hat eine Stufe und Gewicht 1 wie Behutsamkeit");
+			check(veinMiner.value().canEnchant(new ItemStack(Items.IRON_PICKAXE)), "Bergmann passt auf Spitzhacken");
+			check(!veinMiner.value().canEnchant(new ItemStack(Items.IRON_AXE)), "Bergmann passt nicht auf Äxte");
 			// Unendlichkeit und Reparatur vertragen sich auf dem Bogen, andere Unverträglichkeiten bleiben bestehen
 			Holder.Reference<Enchantment> infinity = enchantments.getOrThrow(Enchantments.INFINITY);
 			Holder.Reference<Enchantment> mending = enchantments.getOrThrow(Enchantments.MENDING);
@@ -162,7 +175,7 @@ public final class ExtraEnchantsClientGameTest implements FabricClientGameTest {
 			Holder.Reference<Enchantment> smite = enchantments.getOrThrow(Enchantments.SMITE);
 			check(!Enchantment.areCompatible(sharpness, smite), "Schärfe und Bann der Toten bleiben unverträglich");
 
-			for (Holder.Reference<Enchantment> enchantment : List.of(swiftness, healing, doubleJump, nightVision, saturation)) {
+			for (Holder.Reference<Enchantment> enchantment : List.of(swiftness, healing, doubleJump, nightVision, saturation, treeFeller, veinMiner)) {
 				for (TagKey<Enchantment> tag : List.of(EnchantmentTags.IN_ENCHANTING_TABLE, EnchantmentTags.ON_RANDOM_LOOT, EnchantmentTags.TRADEABLE)) {
 					check(enchantment.is(tag), enchantment.key().identifier() + " ist im Tag " + tag.location());
 				}
@@ -180,6 +193,9 @@ public final class ExtraEnchantsClientGameTest implements FabricClientGameTest {
 			check(!logFrequency(pool, new ItemStack(Items.DIAMOND_BOOTS), doubleJump).isEmpty(), "Doppelsprung erscheint am Zaubertisch");
 			check(!logFrequency(pool, new ItemStack(Items.DIAMOND_HELMET), nightVision).isEmpty(), "Nachtsicht erscheint am Zaubertisch");
 			check(!logFrequency(pool, new ItemStack(Items.DIAMOND_HELMET), saturation).isEmpty(), "Sättigung erscheint am Zaubertisch");
+			logFrequency(pool, new ItemStack(Items.DIAMOND_AXE), enchantments.getOrThrow(Enchantments.SILK_TOUCH));
+			check(!logFrequency(pool, new ItemStack(Items.DIAMOND_AXE), treeFeller).isEmpty(), "Baumschubser erscheint am Zaubertisch");
+			check(!logFrequency(pool, new ItemStack(Items.DIAMOND_PICKAXE), veinMiner).isEmpty(), "Bergmann erscheint am Zaubertisch");
 		});
 	}
 
@@ -367,6 +383,160 @@ public final class ExtraEnchantsClientGameTest implements FabricClientGameTest {
 		check(saturationLost(context, server, 2) == 7.0F, "Sättigung II spart 25 Prozent");
 		check(saturationLost(context, server, 3) == 4.0F, "Sättigung III halbiert den Verbrauch");
 		server.runCommand("item replace entity @a armor.head with minecraft:air");
+	}
+
+	/** Setzt einen Block in der Welt des Spielers. */
+	private static void place(final MinecraftServer server, final BlockPos pos, final BlockState state) {
+		player(server).level().setBlockAndUpdate(pos, state);
+	}
+
+	private static BlockState blockAt(final MinecraftServer server, final BlockPos pos) {
+		return player(server).level().getBlockState(pos);
+	}
+
+	/** Räumt einen Bereich frei und legt Erde darunter. */
+	private static void clearArea(final MinecraftServer server, final BlockPos from, final BlockPos to) {
+		for (BlockPos pos : BlockPos.betweenClosed(from, to)) {
+			place(server, pos, Blocks.AIR.defaultBlockState());
+		}
+		for (BlockPos pos : BlockPos.betweenClosed(from.below(), to.atY(from.getY() - 1))) {
+			place(server, pos, Blocks.DIRT.defaultBlockState());
+		}
+	}
+
+	private static int itemsNear(final MinecraftServer server, final BlockPos center, final Item item) {
+		return player(server).level().getEntitiesOfClass(ItemEntity.class, new AABB(center).inflate(12.0)).stream()
+			.filter(entity -> entity.getItem().is(item)).mapToInt(entity -> entity.getItem().getCount()).sum();
+	}
+
+	private static int fallingDisplays(final MinecraftServer server, final BlockPos center) {
+		return player(server).level().getEntitiesOfClass(Display.BlockDisplay.class, new AABB(center).inflate(12.0)).size();
+	}
+
+	/** Baut einen Baum ab: Stamm aus 6 Eichenstämmen, Krone aus 3 Lagen zu 5 × 5 um die obersten beiden. */
+	private static void testTreeFeller(final ClientGameTestContext context, final TestServerContext server) {
+		BlockPos base = server.computeOnServer(s -> player(s).blockPosition().east(3));
+		BlockPos pillar = base.south(5);
+		BlockState log = Blocks.OAK_LOG.defaultBlockState();
+		BlockState leaves = Blocks.OAK_LEAVES.defaultBlockState().setValue(LeavesBlock.DISTANCE, 1);
+		server.runOnServer(s -> {
+			clearArea(s, base.offset(-3, 0, -6), base.offset(10, 10, 6));
+			for (int y = 0; y < 6; y++) {
+				place(s, base.above(y), log);
+			}
+			for (BlockPos pos : BlockPos.betweenClosed(base.offset(-2, 4, -2), base.offset(2, 6, 2))) {
+				if (blockAt(s, pos).isAir()) {
+					place(s, pos, leaves);
+				}
+			}
+			// Ein Pfeiler ohne Laub, zum Beispiel an einem Haus
+			for (int y = 0; y < 3; y++) {
+				place(s, pillar.above(y), log);
+			}
+		});
+		server.runCommand("kill @e[type=minecraft:item]");
+		// Mit festen Koordinaten, damit auch die Kamera des Clients sicher vor dem Baum steht. Blick nach Osten, der Baum fällt also nach Osten.
+		server.runCommand(String.format(Locale.ROOT, "tp @a %d.5 %d %d.5 -90 -10", base.getX() - 3, base.getY(), base.getZ()));
+		server.runCommand("item replace entity @a weapon.mainhand with minecraft:diamond_axe[enchantments={\"qualityofmine:tree_feller\":1}]");
+		context.waitTicks(5);
+
+		server.runOnServer(s -> player(s).gameMode.destroyBlock(pillar));
+		check(server.computeOnServer(s -> blockAt(s, pillar.above()).is(Blocks.OAK_LOG)), "Ein Pfeiler ohne Laub fällt nicht");
+
+		server.runOnServer(s -> {
+			player(s).setShiftKeyDown(true);
+			player(s).gameMode.destroyBlock(base.above(1));
+			player(s).setShiftKeyDown(false);
+		});
+		check(server.computeOnServer(s -> blockAt(s, base.above(2)).is(Blocks.OAK_LOG)), "Beim Schleichen fällt nur der eine Block");
+		server.runOnServer(s -> place(s, base.above(1), log));
+
+		server.runOnServer(s -> player(s).gameMode.destroyBlock(base));
+		check(server.computeOnServer(s -> blockAt(s, base.above(3)).isAir() && blockAt(s, base.above(6)).isAir() && blockAt(s, base.offset(2, 4, 2)).isAir()),
+			"Stamm und Krone verschwinden sofort");
+		int displays = server.computeOnServer(s -> fallingDisplays(s, base));
+		LOGGER.info("[QoM-Test] Fallende Displays: {}", displays);
+		check(displays == 5 + 3 * 25 - 2, "Jeder Stamm und jedes Laub fällt als Display");
+		context.waitTicks(15);
+		check(context.computeOnClient(m -> m.level.getEntitiesOfClass(Display.BlockDisplay.class, new AABB(base).inflate(12.0)).size()) == displays,
+			"Der Client sieht den fallenden Baum");
+		context.takeScreenshot("qom_tree_feller_falling");
+		context.waitTicks(30);
+		check(server.computeOnServer(s -> fallingDisplays(s, base)) == 0, "Nach dem Fall sind die Displays weg");
+		check(server.computeOnServer(s -> itemsNear(s, base, Items.OAK_LOG)) == 6 + 1 + 1,
+			"Alle 6 Stämme, der beim Schleichen abgebaute Block und der Pfeilerblock liegen als Items bereit");
+		LOGGER.info("[QoM-Test] Beute aus dem Laub: {} Stöcke, {} Setzlinge, {} Äpfel", server.computeOnServer(s -> itemsNear(s, base, Items.STICK)),
+			server.computeOnServer(s -> itemsNear(s, base, Items.OAK_SAPLING)), server.computeOnServer(s -> itemsNear(s, base, Items.APPLE)));
+		check(server.computeOnServer(s -> player(s).level().getEntitiesOfClass(ItemEntity.class, new AABB(base).inflate(12.0)).stream()
+			.anyMatch(item -> item.getX() > base.getX() + 3)), "Die Beute liegt dort, wo der Baum nach Osten gefallen ist");
+		// Pfeilerblock, Block beim Schleichen und Fuß von Hand, dazu 5 gefallene Stämme
+		check(server.computeOnServer(s -> player(s).getMainHandItem().getDamageValue()) == 3 + 5, "Jeder gefallene Stamm kostet einen Punkt Haltbarkeit");
+		context.takeScreenshot("qom_tree_feller_landed");
+
+		server.runCommand("kill @e[type=minecraft:item]");
+		server.runOnServer(s -> {
+			for (int y = 0; y < 3; y++) {
+				place(s, pillar.above(y), Blocks.AIR.defaultBlockState());
+			}
+		});
+		server.runCommand("item replace entity @a weapon.mainhand with minecraft:air");
+		server.runCommand("tp @a ~ ~ ~ 0 0");
+	}
+
+	/** Baut eine Eisenader ab, deren Blöcke sich teils nur über Kanten und Ecken berühren. */
+	private static void testVeinMiner(final ClientGameTestContext context, final TestServerContext server) {
+		BlockPos ore = server.computeOnServer(s -> player(s).blockPosition().east(3).above(2));
+		BlockPos from = ore.offset(-1, -1, -1);
+		BlockPos to = ore.offset(6, 3, 3);
+		server.runOnServer(s -> {
+			for (BlockPos pos : BlockPos.betweenClosed(from, to)) {
+				place(s, pos, Blocks.STONE.defaultBlockState());
+			}
+			place(s, ore, Blocks.IRON_ORE.defaultBlockState());
+			place(s, ore.east(), Blocks.DEEPSLATE_IRON_ORE.defaultBlockState());
+			place(s, ore.offset(2, 1, 1), Blocks.IRON_ORE.defaultBlockState());
+			place(s, ore.offset(3, 2, 2), Blocks.IRON_ORE.defaultBlockState());
+			// Durch Stein getrennt bzw. eine andere Erzsorte: Beide bleiben stehen
+			place(s, ore.east(5), Blocks.IRON_ORE.defaultBlockState());
+			place(s, ore.above(), Blocks.COAL_ORE.defaultBlockState());
+		});
+		server.runCommand("kill @e[type=minecraft:item]");
+		server.runCommand("item replace entity @a weapon.mainhand with minecraft:iron_pickaxe[enchantments={\"qualityofmine:vein_miner\":1}]");
+		context.waitTicks(5);
+
+		server.runOnServer(s -> player(s).gameMode.destroyBlock(ore));
+		check(server.computeOnServer(s -> blockAt(s, ore.east()).isAir() && blockAt(s, ore.offset(2, 1, 1)).isAir() && blockAt(s, ore.offset(3, 2, 2)).isAir()),
+			"Bergmann baut die ganze Ader ab, auch über Ecken und im Tiefenschiefer");
+		check(server.computeOnServer(s -> blockAt(s, ore.east(5)).is(Blocks.IRON_ORE)), "Ein getrenntes Vorkommen bleibt stehen");
+		check(server.computeOnServer(s -> blockAt(s, ore.above()).is(Blocks.COAL_ORE)), "Eine andere Erzsorte bleibt stehen");
+		check(server.computeOnServer(s -> blockAt(s, ore.offset(1, 1, 0)).is(Blocks.STONE)), "Der Stein rundherum bleibt stehen");
+		context.waitTicks(5);
+		check(server.computeOnServer(s -> itemsNear(s, ore, Items.RAW_IRON)) == 4, "Alle 4 Erze geben Rohes Eisen");
+		check(server.computeOnServer(s -> player(s).getMainHandItem().getDamageValue()) == 4, "Jedes Erz kostet einen Punkt Haltbarkeit");
+
+		server.runCommand("item replace entity @a weapon.mainhand with minecraft:iron_pickaxe");
+		server.runOnServer(s -> {
+			place(s, ore, Blocks.IRON_ORE.defaultBlockState());
+			place(s, ore.east(), Blocks.IRON_ORE.defaultBlockState());
+			player(s).gameMode.destroyBlock(ore);
+		});
+		check(server.computeOnServer(s -> blockAt(s, ore.east()).is(Blocks.IRON_ORE)), "Ohne Bergmann bleibt der Rest der Ader stehen");
+
+		// Mit der Holzspitzhacke gibt Eisenerz nichts her, die Ader bleibt deshalb stehen
+		server.runCommand("item replace entity @a weapon.mainhand with minecraft:wooden_pickaxe[enchantments={\"qualityofmine:vein_miner\":1}]");
+		server.runOnServer(s -> {
+			place(s, ore, Blocks.IRON_ORE.defaultBlockState());
+			player(s).gameMode.destroyBlock(ore);
+		});
+		check(server.computeOnServer(s -> blockAt(s, ore.east()).is(Blocks.IRON_ORE)), "Mit zu schwachem Werkzeug bleibt die Ader stehen");
+
+		server.runCommand("kill @e[type=minecraft:item]");
+		server.runOnServer(s -> {
+			for (BlockPos pos : BlockPos.betweenClosed(from, to)) {
+				place(s, pos, Blocks.AIR.defaultBlockState());
+			}
+		});
+		server.runCommand("item replace entity @a weapon.mainhand with minecraft:air");
 	}
 
 	/** Legt Harnisch und Elytren in einen Amboss und nimmt das Ergebnis heraus, wie es ein Spieler tun würde. */

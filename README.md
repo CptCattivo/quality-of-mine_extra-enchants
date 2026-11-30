@@ -1,6 +1,7 @@
 # Extra Enchants
 
-Fünf neue Verzauberungen: Schnelligkeit (Hosen), Heilung (Harnisch), Doppelsprung (Schuhe) sowie Nachtsicht und Sättigung (Helm).
+Sieben neue Verzauberungen: Schnelligkeit (Hosen), Heilung (Harnisch), Doppelsprung (Schuhe), Nachtsicht und Sättigung (Helm),
+Baumschubser (Axt) und Bergmann (Spitzhacke).
 Dazu die Elytra-Rüstung, ein Diamantharnisch mit Elytren und Raketenschub.
 
 Teil der Mod-Reihe *Quality of Mine*. Jedes Feature des früheren Gesamt-Mods ist jetzt eine eigene Mod, die sich einzeln
@@ -9,7 +10,7 @@ unabhängig voneinander.
 
 | Mod | Projekt | Inhalt |
 |---|---|---|
-| Extra Enchants (diese Mod) | `extra-enchants` | Fünf neue Verzauberungen und die Elytra-Rüstung |
+| Extra Enchants (diese Mod) | `extra-enchants` | Sieben neue Verzauberungen und die Elytra-Rüstung |
 | Tidy Inventory | `tidy-inventory` | Items nicht aufheben und Mülleimer im Inventar |
 | Wide Hotbar | `wide-hotbar` | Item-Leiste mit 11 Plätzen |
 | Sleep Lapse | `sleep-lapse` | Zeitraffer beim Schlafen |
@@ -60,7 +61,7 @@ Beide würden dieselben Inhalte anmelden. Die Mod meldet das beim Start mit eine
   Wer selbst baut, führt vorher `gradlew build` aus.
 - **Deinstallation:** `%APPDATA%\.minecraft\mods\extra-enchants-2.3.0.jar` löschen.
 
-Ohne die Mod verschwindet aus einer Welt alles, was zu ihr gehört: die Verzauberungen Schnelligkeit, Heilung, Doppelsprung, Nachtsicht und Sättigung
+Ohne die Mod verschwindet aus einer Welt alles, was zu ihr gehört: die Verzauberungen Schnelligkeit, Heilung, Doppelsprung, Nachtsicht, Sättigung, Baumschubser und Bergmann
 sowie alle Elytra-Rüstungen samt ihren Verzauberungen. Lege sie vorher ab, zum Beispiel in eine Truhe, wenn du die Mod später wieder installieren willst.
 
 ## Server
@@ -89,6 +90,7 @@ Das ändert sich auf einem Server:
 
 - **Doppelsprung und Schnelligkeit** rechnet der Client des jeweiligen Spielers, wie auch im Originalspiel Sprünge und
   Bewegung. Der Server übernimmt sie.
+- **Baumschubser und Bergmann** rechnet der Server. Den fallenden Baum zeigen Block-Displays, die jeder Client des Originalspiels darstellen kann.
 - **Raketenschub und Raketenstart** prüft und zählt der Server. Der Client meldet nur, dass die Sprungtaste im Flug gedrückt wurde.
 - **Nachtsicht-Einstellung** gehört jedem Spieler einzeln und steht in dessen Spielerdaten. Sie bleibt nach dem Tod und
   nach einem Neustart des Servers erhalten.
@@ -156,6 +158,45 @@ Mit Stufe III hält eine Mahlzeit also doppelt so lange.
 
 Gewicht und Kosten sind dieselben wie bei Schnelligkeit. Am Zaubertisch auf Stufe 30 mit einem Diamanthelm erscheint
 sie in rund 19 % der Verzauberungen, meist Stufe II. Mit Nachtsicht lässt sie sich auf demselben Helm kombinieren.
+
+### Verzauberung Baumschubser
+
+Für Äxte, nur eine Stufe. Schlägst du ein Stück aus dem Stamm eines Baums, fällt alles darüber, was keinen Halt mehr
+am Boden hat, samt dem Laub daran. Der Baum kippt von dir weg, schlägt nach etwa anderthalb Sekunden auf und zerfällt.
+Stämme und die Beute aus dem Laub (Stöcke, Setzlinge, Äpfel) liegen dann dort, wo er gelandet ist.
+
+- Meist schlägst du den untersten Stamm heraus, dann fällt der ganze Baum. Weiter oben bleibt der Stumpf darunter stehen.
+- Bäume mit mehreren Füßen, etwa die großen Fichten oder Dschungelbäume mit 2 × 2 Stämmen, fallen erst, wenn kein Fuß mehr steht.
+- Äste zählen auch diagonal zum Stamm, wie bei Akazien.
+- Laub fällt nur, wenn es an keinem stehenden Stamm mehr hängt. Die Krone eines Nachbarbaums bleibt also, wo sie ist.
+- **Bauwerke bleiben stehen:** Ein Stamm fällt nur, wenn natürlich gewachsenes Laub an ihm hängt. Pfeiler, Wände und
+  Dachbalken aus Stämmen sind deshalb sicher, auch mit selbst gesetztem Laub daneben. Über 256 Stämme am Stück fallen nie.
+- Jeder gefallene Stamm kostet einen Punkt Haltbarkeit, das Laub nichts. Haltbarkeit wirkt wie gewohnt.
+  Zerbricht die Axt dabei, fällt der Baum trotzdem.
+- Glück auf der Axt gilt auch für das Laub, es gibt also öfter Setzlinge und Äpfel.
+- **Schleichen** schaltet die Verzauberung ab, dann baust du wie gewohnt nur einen Block ab.
+- Im Kreativ-Modus fällt der Baum ohne Beute.
+- Die Animation sind Block-Displays des Originalspiels, die der Server bewegt. Sie braucht also nichts Zusätzliches
+  auf dem Client. Ihre Dauer steht als `FALL_TICKS` in `FallingTree`.
+- Das Gewicht beträgt 1 wie bei Behutsamkeit. Am Zaubertisch auf Stufe 30 mit einer Diamantaxt erscheint sie in rund 18 %
+  der Verzauberungen, Behutsamkeit in rund 14 %.
+
+### Verzauberung Bergmann
+
+Für Spitzhacken, nur eine Stufe. Baust du ein Erz ab, baust du das ganze Vorkommen mit ab, also alle Blöcke derselben
+Sorte, die sich berühren, auch nur über eine Kante oder Ecke. Die Beute und die Erfahrung landen dort, wo der erste Block war.
+
+- Es zählen Kohle, Eisen, Kupfer, Gold, Redstone, Lapislazuli, Smaragd und Diamant, jeweils auch im Tiefenschiefer
+  und Nethergold, dazu Netherquarz und Antiker Schrott.
+- Eisenerz und Tiefenschiefer-Eisenerz bilden ein Vorkommen, Eisen und Kohle nebeneinander nicht.
+- Mit zu schwachem Werkzeug, etwa Eisenerz mit der Holzspitzhacke, gibt es wie im Spiel keine Beute. Dann bleibt der
+  Rest des Vorkommens stehen.
+- Höchstens 64 Blöcke auf einmal, die nächsten zuerst. So verschwinden die großen Erzadern tief unten nicht auf einen Schlag.
+- Jeder weitere Block kostet einen Punkt Haltbarkeit. Reicht die Haltbarkeit nicht für alle, baut sie ab, bis sie zerbricht.
+- Glück und Behutsamkeit wirken auf jeden Block.
+- **Schleichen** schaltet die Verzauberung ab.
+- Das Gewicht beträgt 1 wie bei Behutsamkeit. Am Zaubertisch auf Stufe 30 mit einer Diamantspitzhacke erscheint sie in
+  rund 18 % der Verzauberungen, Behutsamkeit in rund 14 %.
 
 ### Unendlichkeit und Reparatur auf dem Bogen
 

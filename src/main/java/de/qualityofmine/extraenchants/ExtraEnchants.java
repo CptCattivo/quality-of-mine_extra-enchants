@@ -7,9 +7,11 @@ import net.minecraft.resources.Identifier;
 import de.qualityofmine.extraenchants.feature.elytraarmor.ElytraArmorFeature;
 import de.qualityofmine.extraenchants.feature.handshake.ModHandshakeFeature;
 import de.qualityofmine.extraenchants.feature.nightvision.NightVisionFeature;
+import de.qualityofmine.extraenchants.feature.treefeller.TreeFellerFeature;
+import de.qualityofmine.extraenchants.feature.veinminer.VeinMinerFeature;
 
 /**
- * Extra Enchants: Fünf neue Verzauberungen und die Elytra-Rüstung. Gehört zur Mod-Reihe „Quality of Mine“, die jedes Feature als eigene Mod anbietet.
+ * Extra Enchants: Sieben neue Verzauberungen und die Elytra-Rüstung. Gehört zur Mod-Reihe „Quality of Mine“, die jedes Feature als eigene Mod anbietet.
  * Alle Inhalte stehen im Namensraum {@code qualityofmine}, damit bestehende Welten ihre Daten behalten.
  */
 public final class ExtraEnchants implements ModInitializer {
@@ -31,7 +33,9 @@ public final class ExtraEnchants implements ModInitializer {
 		List<Feature> features = List.of(
 			new ModHandshakeFeature(),
 			new NightVisionFeature(),
-			new ElytraArmorFeature()
+			new ElytraArmorFeature(),
+			new TreeFellerFeature(),
+			new VeinMinerFeature()
 		);
 		features.forEach(Feature::initialize);
 	}

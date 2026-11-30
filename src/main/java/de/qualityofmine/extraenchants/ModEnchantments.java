@@ -16,6 +16,8 @@ public final class ModEnchantments {
 	public static final ResourceKey<Enchantment> DOUBLE_JUMP = key("double_jump");
 	public static final ResourceKey<Enchantment> NIGHT_VISION = key("night_vision");
 	public static final ResourceKey<Enchantment> SATURATION = key("saturation");
+	public static final ResourceKey<Enchantment> TREE_FELLER = key("tree_feller");
+	public static final ResourceKey<Enchantment> VEIN_MINER = key("vein_miner");
 
 	private ModEnchantments() {
 	}
