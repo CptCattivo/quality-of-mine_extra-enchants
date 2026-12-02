@@ -108,6 +108,8 @@ public final class ExtraEnchantsClientGameTest implements FabricClientGameTest {
 	private static final int LURE_TICKS = 200;
 	/** Länger als die Laufzeit des Effekts der Verzauberung, ohne Auffrischen wäre er dann weg. */
 	private static final int NIGHT_VISION_REFRESH_CHECK = 450;
+	private static final int CHOP_TIMEOUT_TICKS = 100;
+	private static final int DESTROY_DELAY_TICKS = 5;
 
 	@Override
 	public void runTest(final ClientGameTestContext context) {
@@ -128,6 +130,7 @@ public final class ExtraEnchantsClientGameTest implements FabricClientGameTest {
 			testHealing(context, server);
 			testNightVision(context, server);
 			testSaturation(context, server);
+			testChopping(context, server);
 			testTreeFeller(context, server);
 			testVeinMiner(context, server);
 			testElytraArmor(context, server);
@@ -413,6 +416,81 @@ public final class ExtraEnchantsClientGameTest implements FabricClientGameTest {
 		return player(server).level().getEntitiesOfClass(Display.BlockDisplay.class, new AABB(center).inflate(12.0)).size();
 	}
 
+	/** Baut einen einzelnen Stamm von Hand ab und liefert die Dauer in Ticks. */
+	private static int chopTicks(final ClientGameTestContext context, final TestServerContext server, final BlockPos log, final String axe) {
+		server.runOnServer(s -> place(s, log, Blocks.OAK_LOG.defaultBlockState()));
+		server.runCommand("item replace entity @a weapon.mainhand with " + axe);
+		context.waitTicks(20);
+		// Die Pause des Spiels nach einem abgebauten Block läuft nur mit gedrückter Taste ab und soll nicht mitzählen
+		context.getInput().holdKey(options -> options.keyAttack);
+		context.waitTicks(DESTROY_DELAY_TICKS);
+		context.getInput().releaseKey(options -> options.keyAttack);
+		context.waitTicks(10);
+		context.getInput().holdKey(options -> options.keyAttack);
+		int ticks = 0;
+		while (!context.computeOnClient(m -> m.level.getBlockState(log).isAir()) && ticks < CHOP_TIMEOUT_TICKS) {
+			context.waitTick();
+			ticks++;
+		}
+		context.getInput().releaseKey(options -> options.keyAttack);
+		context.waitTicks(15);
+		LOGGER.info("[QoM-Test] {} Ticks für einen Stamm mit {}", ticks, axe);
+		check(server.computeOnServer(s -> blockAt(s, log).isAir()), "Der Server hat den Stamm auch abgebaut");
+		return ticks;
+	}
+
+	/** Mit Baumschubser dauert ein Stamm achtmal so lange, mit und ohne Effizienz. */
+	private static void testChopping(final ClientGameTestContext context, final TestServerContext server) {
+		BlockPos feet = server.computeOnServer(s -> player(s).blockPosition());
+		BlockPos log = feet.offset(2, 1, 0);
+		server.runOnServer(s -> clearArea(s, feet.offset(-4, 0, -4), feet.offset(6, 4, 4)));
+		server.runCommand(String.format(Locale.ROOT, "tp @a %d.5 %d %d.5 -90 5", feet.getX(), feet.getY(), feet.getZ()));
+
+		String plain = "minecraft:diamond_axe";
+		String feller = "minecraft:diamond_axe[enchantments={\"qualityofmine:tree_feller\":1}]";
+		int plainTicks = chopTicks(context, server, log, plain);
+		int fellerTicks = chopTicks(context, server, log, feller);
+		check(Math.abs(fellerTicks - 8 * plainTicks) <= 8, "Ohne Effizienz dauert der Stamm achtmal so lange");
+		int plainFast = chopTicks(context, server, log, "minecraft:diamond_axe[enchantments={\"minecraft:efficiency\":5}]");
+		int fellerFast = chopTicks(context, server, log, "minecraft:diamond_axe[enchantments={\"minecraft:efficiency\":5,\"qualityofmine:tree_feller\":1}]");
+		check(Math.abs(fellerFast - 8 * plainFast) <= 8, "Mit Effizienz V dauert der Stamm achtmal so lange");
+		check(fellerFast < fellerTicks, "Effizienz beschleunigt auch das Hacken");
+
+		server.runOnServer(s -> place(s, log, Blocks.OAK_LOG.defaultBlockState()));
+		server.runCommand("item replace entity @a weapon.mainhand with " + feller);
+		context.waitTicks(20);
+		float slow = context.computeOnClient(m -> m.player.getDestroySpeed(Blocks.OAK_LOG.defaultBlockState()));
+		float planks = context.computeOnClient(m -> m.player.getDestroySpeed(Blocks.OAK_PLANKS.defaultBlockState()));
+		check(Math.abs(slow * 8 - planks) < 0.001F, "Nur Stämme werden langsamer, Bretter nicht");
+		float sneaking = server.computeOnServer(s -> {
+			player(s).setShiftKeyDown(true);
+			float speed = player(s).getDestroySpeed(Blocks.OAK_LOG.defaultBlockState());
+			player(s).setShiftKeyDown(false);
+			return speed;
+		});
+		check(Math.abs(sneaking - planks) < 0.001F, "Schleichen schaltet auch die Verlangsamung ab");
+
+		// Bilder der Hackbewegung in erster und dritter Person
+		for (CameraType camera : List.of(CameraType.FIRST_PERSON, CameraType.THIRD_PERSON_BACK, CameraType.THIRD_PERSON_FRONT)) {
+			context.runOnClient(m -> m.options.setCameraType(camera));
+			context.waitTicks(10);
+			context.getInput().holdKey(options -> options.keyAttack);
+			String name = "qom_chop_" + camera.name().toLowerCase(Locale.ROOT);
+			// Ein Schlag dauert 15 Ticks, die Bilder zeigen Ausholen, Schwung und Treffer
+			for (int picture = 1; picture <= 8; picture++) {
+				context.waitTicks(2);
+				context.takeScreenshot(name + "_" + picture);
+			}
+			context.getInput().releaseKey(options -> options.keyAttack);
+			context.waitTicks(10);
+		}
+		context.runOnClient(m -> m.options.setCameraType(CameraType.FIRST_PERSON));
+		server.runOnServer(s -> place(s, log, Blocks.AIR.defaultBlockState()));
+		server.runCommand("item replace entity @a weapon.mainhand with minecraft:air");
+		server.runCommand("kill @e[type=minecraft:item]");
+		server.runCommand("tp @a ~ ~ ~ 0 0");
+	}
+
 	/** Baut einen Baum ab: Stamm aus 6 Eichenstämmen, Krone aus 3 Lagen zu 5 × 5 um die obersten beiden. */
 	private static void testTreeFeller(final ClientGameTestContext context, final TestServerContext server) {
 		BlockPos base = server.computeOnServer(s -> player(s).blockPosition().east(3));
@@ -665,20 +743,33 @@ public final class ExtraEnchantsClientGameTest implements FabricClientGameTest {
 		server.runOnServer(s -> ElytraArmors.setCharge(player(s).getItemBySlot(EquipmentSlot.CHEST), RocketCharge.MAX_BOOSTS));
 		context.waitTicks(2);
 		double before = horizontalSpeed(context);
-		pressJump(context);
+		context.getInput().holdKey(options -> options.keyJump);
 		context.waitTicks(3);
-		check(rocketsNearPlayer(server) == 1, "Mit Ladung gibt die Sprungtaste einen Schub wie eine Rakete");
-		check(server.computeOnServer(s -> ElytraArmors.chargeOf(player(s).getItemBySlot(EquipmentSlot.CHEST))) == RocketCharge.MAX_BOOSTS - 1,
-			"Ein Schub kostet eine Ladung");
+		check(rocketsNearPlayer(server) == 1, "Mit Ladung gibt die gehaltene Sprungtaste Schub wie eine Rakete");
+		check(chestCharge(server) == RocketCharge.MAX_BOOSTS, "Der Schub kostet erst nach 5 Sekunden eine Ladung");
 		context.waitTicks(7);
 		double after = horizontalSpeed(context);
 		LOGGER.info("[QoM-Test] Geschwindigkeit vor dem Schub {}, danach {}", before, after);
 		check(after > before + 0.5, "Der Schub beschleunigt den Spieler");
 		// Eine Rakete aus der Hand bringt den Spieler in derselben Zeit auf rund 1,68 Blöcke pro Tick
 		check(after > 1.9, "Der Schub ist rund 20 Prozent stärker als eine Rakete aus der Hand");
-		// Eine Rakete aus der Hand brennt höchstens 31 Ticks
-		context.waitTicks(50);
-		check(rocketsNearPlayer(server) == 1, "Der Schub brennt nach 3 Sekunden noch");
+		context.waitTicks(80);
+		check(chestCharge(server) == RocketCharge.MAX_BOOSTS, "Nach 4,5 Sekunden ist noch keine Ladung verbraucht");
+		// Leicht nach oben, sonst landet der Spieler während der langen Messung
+		context.runOnClient(m -> m.player.setXRot(-10.0F));
+		context.waitTicks(20);
+		LOGGER.info("[QoM-Test] Nach 5 Sekunden Schub: Flug {}, Höhe {}, Raketen {}, Ladung {}", context.computeOnClient(m -> m.player.isFallFlying()),
+			context.computeOnClient(m -> m.player.getY()), rocketsNearPlayer(server), chestCharge(server));
+		check(rocketsNearPlayer(server) == 1 && chestCharge(server) == RocketCharge.MAX_BOOSTS - 1,
+			"Nach 5 Sekunden ist eine Ladung verbraucht, und der Schub hält weiter an");
+		context.waitTicks(100);
+		check(rocketsNearPlayer(server) == 1 && chestCharge(server) == RocketCharge.MAX_BOOSTS - 2, "Alle 5 Sekunden geht eine weitere Ladung weg");
+		context.getInput().releaseKey(options -> options.keyJump);
+		context.waitTicks(4);
+		check(rocketsNearPlayer(server) == 0, "Beim Loslassen endet der Schub sofort");
+		pressJump(context);
+		context.waitTicks(4);
+		check(rocketsNearPlayer(server) == 0 && chestCharge(server) == RocketCharge.MAX_BOOSTS - 2, "Antippen gibt nur kurz Schub und kostet keine ganze Ladung");
 		check(server.computeOnServer(s -> player(s).getHealth() == player(s).getMaxHealth()), "Der Schub verletzt den Spieler nicht");
 
 		context.runOnClient(m -> m.options.setCameraType(CameraType.THIRD_PERSON_BACK));
@@ -723,7 +814,11 @@ public final class ExtraEnchantsClientGameTest implements FabricClientGameTest {
 
 		context.getInput().pressKey(InputConstants.KEY_V);
 		context.waitTicks(3);
-		check(chestCharge(server) == 94, "Im Gleitflug gibt Taste V Schub wie die Leertaste");
+		check(chestCharge(server) == 94, "Im Gleitflug gibt Taste V einen einmaligen Schub");
+		context.waitTicks(42);
+		check(rocketsNearPlayer(server) == 1, "Der Schub per Taste V brennt gut 2 Sekunden");
+		context.waitTicks(10);
+		check(rocketsNearPlayer(server) == 0 && chestCharge(server) == 94, "Der Schub per Taste V endet nach 2,5 Sekunden");
 
 		// Im Fall öffnet Taste V sofort die Flügel, ohne vorher die Leertaste zu drücken. Erst landen, sonst gleitet er weiter.
 		server.runCommand("item replace entity @a armor.chest with minecraft:air");

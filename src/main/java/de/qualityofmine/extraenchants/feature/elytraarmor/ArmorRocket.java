@@ -8,17 +8,17 @@ import net.minecraft.world.item.Items;
 import net.minecraft.world.item.component.Fireworks;
 
 /**
- * Die Rakete hinter einem Schub der Elytra-Rüstung. Sie ist stärker und brennt länger als eine Rakete in der Hand.
+ * Die Rakete hinter einem Schub der Elytra-Rüstung. Sie ist stärker als eine Rakete in der Hand.
  * Erkannt wird sie an der Komponente {@link ElytraArmors#ARMOR_ROCKET}, die mit dem Raketen-Item auch beim Client ankommt.
  */
 public final class ArmorRocket {
 	/** 20 % mehr Schub als eine Rakete aus der Hand, gern anpassen. */
 	public static final double SPEED_FACTOR = 1.2;
 	/**
-	 * Eine Rakete brennt 10 Ticks je Stufe der Flugdauer plus 10 bis 21 Ticks. Stufe 1 aus der Hand sind also 1 bis 1,5 Sekunden,
-	 * Stufe 11 gibt 5 Sekunden mehr.
+	 * Eine Rakete brennt 10 Ticks je Stufe der Flugdauer plus 10 bis 21 Ticks, mit Stufe 16 also mindestens 170. Das reicht für
+	 * Raketenstart und eine ganze Ladung am Stück. Wie lange der Schub wirklich dauert, bestimmt {@link RocketBurn}.
 	 */
-	public static final int FLIGHT_DURATION = 11;
+	public static final int FLIGHT_DURATION = 16;
 
 	private ArmorRocket() {
 	}

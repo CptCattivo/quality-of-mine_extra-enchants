@@ -27,7 +27,7 @@ Voraussetzungen:
 - Minecraft Java Edition mit dem offiziellen Launcher
 - Java 25 (eine JRE reicht für die Installation)
 
-Das Repository ist privat. Die Installationsdateien `installieren.cmd` und `extra-enchants-2.4.0.jar` werden
+Das Repository ist privat. Die Installationsdateien `installieren.cmd` und `extra-enchants-2.6.0.jar` werden
 direkt weitergegeben, zum Beispiel als ZIP-Datei.
 
 1. **Sichere deine Welten.** Kopiere dazu den Ordner `%APPDATA%\.minecraft\saves` an einen anderen Ort.
@@ -59,7 +59,7 @@ Beide würden dieselben Inhalte anmelden. Die Mod meldet das beim Start mit eine
 
 - **Update:** Neue `installieren.cmd` und neue JAR in einen Ordner legen und das Skript erneut ausführen. Die alte Version dieser Mod wird ersetzt.
   Wer selbst baut, führt vorher `gradlew build` aus.
-- **Deinstallation:** `%APPDATA%\.minecraft\mods\extra-enchants-2.4.0.jar` löschen.
+- **Deinstallation:** `%APPDATA%\.minecraft\mods\extra-enchants-2.6.0.jar` löschen.
 
 Ohne die Mod verschwindet aus einer Welt alles, was zu ihr gehört: die Verzauberungen Schnelligkeit, Heilung, Doppelsprung, Nachtsicht, Sättigung, Baumschubser und Bergmann
 sowie alle Elytra-Rüstungen samt ihren Verzauberungen. Lege sie vorher ab, zum Beispiel in eine Truhe, wenn du die Mod später wieder installieren willst.
@@ -80,7 +80,7 @@ Meldung ab, die beide Versionen nennt.
 
 2. Starte den Server einmal mit `java -jar fabric-server-launch.jar nogui` und stimme der Mojang-EULA in `eula.txt` zu
    (`eula=true`). Das ist deine Entscheidung als Betreiber.
-3. Kopiere `extra-enchants-2.4.0.jar` in den Ordner `mods` des Servers. Die Fabric API steckt bereits im Mod.
+3. Kopiere `extra-enchants-2.6.0.jar` in den Ordner `mods` des Servers. Die Fabric API steckt bereits im Mod.
 4. Starte den Server neu. Deine Mitspieler installieren den Mod wie oben beschrieben mit `installieren.cmd`.
 
 Das Update läuft genauso: alte JAR im Ordner `mods` des Servers durch die neue ersetzen und alle Mitspieler
@@ -90,8 +90,8 @@ Das ändert sich auf einem Server:
 
 - **Doppelsprung und Schnelligkeit** rechnet der Client des jeweiligen Spielers, wie auch im Originalspiel Sprünge und
   Bewegung. Der Server übernimmt sie.
-- **Baumschubser und Bergmann** rechnet der Server. Den fallenden Baum zeigen Block-Displays, die jeder Client des Originalspiels darstellen kann.
-- **Raketenschub und Raketenstart** prüft und zählt der Server. Der Client meldet nur, dass die Sprungtaste im Flug gedrückt wurde.
+- **Baumschubser und Bergmann** rechnet der Server, das Abbautempo beim Hacken auch der Client. Den fallenden Baum zeigen Block-Displays, die jeder Client des Originalspiels darstellen kann.
+- **Raketenschub und Raketenstart** prüft und zählt der Server. Der Client meldet nur, wann die Sprungtaste im Flug gedrückt und losgelassen wurde.
 - **Nachtsicht-Einstellung** gehört jedem Spieler einzeln und steht in dessen Spielerdaten. Sie bleibt nach dem Tod und
   nach einem Neustart des Servers erhalten.
 - **Server ohne die Mod:** Wer mit installierter Mod auf einen fremden Server ohne sie geht, sollte sie dort nicht nutzen. Dafür nimmst du das normale Vanilla-Profil des Launchers.
@@ -165,6 +165,11 @@ Für Äxte, nur eine Stufe. Schlägst du ein Stück aus dem Stamm eines Baums, f
 am Boden hat, samt dem Laub daran. Der Baum kippt von dir weg, schlägt nach etwa anderthalb Sekunden auf und zerfällt.
 Stämme und die Beute aus dem Laub (Stöcke, Setzlinge, Äpfel) liegen dann dort, wo er gelandet ist.
 
+- **Ein Stamm braucht immer 4 Schläge** und dauert achtmal so lange wie mit derselben Axt ohne Baumschubser. Effizienz und
+  Eile wirken weiter, dann folgen die 4 Schläge schneller aufeinander: mit einer Diamantaxt rund 3 Sekunden je Stamm,
+  mit Effizienz V rund 0,8 Sekunden. Das gilt für alle Stämme, auch in Bauwerken, aber nicht für andere Blöcke.
+- Statt der schnellen Abbaubewegung holst du unten zur Seite aus und hackst mit flach gelegter Axt in den Stamm. Bei jedem Treffer gibt es
+  einen dumpfen Schlag und Splitter. Auch Mitspieler sehen und hören das.
 - Meist schlägst du den untersten Stamm heraus, dann fällt der ganze Baum. Weiter oben bleibt der Stumpf darunter stehen.
 - Bäume mit mehreren Füßen, etwa die großen Fichten oder Dschungelbäume mit 2 × 2 Stämmen, fallen erst, wenn kein Fuß mehr steht.
 - Äste zählen auch diagonal zum Stamm, wie bei Akazien.
@@ -174,10 +179,11 @@ Stämme und die Beute aus dem Laub (Stöcke, Setzlinge, Äpfel) liegen dann dort
 - Jeder gefallene Stamm kostet einen Punkt Haltbarkeit, das Laub nichts. Haltbarkeit wirkt wie gewohnt.
   Zerbricht die Axt dabei, fällt der Baum trotzdem.
 - Glück auf der Axt gilt auch für das Laub, es gibt also öfter Setzlinge und Äpfel.
-- **Schleichen** schaltet die Verzauberung ab, dann baust du wie gewohnt nur einen Block ab.
+- **Schleichen** schaltet die Verzauberung ab, dann baust du wie gewohnt und im normalen Tempo nur einen Block ab.
 - Im Kreativ-Modus fällt der Baum ohne Beute.
-- Die Animation sind Block-Displays des Originalspiels, die der Server bewegt. Sie braucht also nichts Zusätzliches
-  auf dem Client. Ihre Dauer steht als `FALL_TICKS` in `FallingTree`.
+- Der fallende Baum besteht aus Block-Displays des Originalspiels, die der Server bewegt. Er braucht also nichts Zusätzliches
+  auf dem Client. Die Dauer des Falls steht als `FALL_TICKS` in `FallingTree`.
+- Das Hacken steckt in `Chopping` (Tempo), `ChopRhythm` (Schläge), `ChopPose` (Haltung) und `ChoppingClientFeature` (Geräusch, Splitter).
 - Das Gewicht beträgt 1 wie bei Behutsamkeit. Am Zaubertisch auf Stufe 30 mit einer Diamantaxt erscheint sie in rund 18 %
   der Verzauberungen, Behutsamkeit in rund 14 %.
 
@@ -233,15 +239,18 @@ dazu wie im Spiel die Kosten früherer Ambossarbeiten an beiden Teilen.
 | Rechtsklick | Eine Rakete hineinlegen |
 | Linksklick | So viele Raketen hineinlegen, wie passen |
 
-- Eine Rakete gibt 48 Schübe, voll sind 2 Raketen, also 96 Schübe. Eine weitere Rakete passt erst hinein, wenn die
+- Eine Rakete gibt 48 Ladungen, voll sind 2 Raketen, also 96 Ladungen oder 8 Minuten Schub. Eine weitere Rakete passt erst hinein, wenn die
   Hälfte verbraucht ist, so geht keine Ladung verloren. Jede Rakete zählt gleich, auch eine mit Feuerwerksstern.
-- Im Flug gibt jedes erneute Drücken der Sprungtaste einen Schub. Er zieht 20 % stärker als eine Rakete in der Hand und
-  brennt rund 5 Sekunden länger, also 6 bis 6,5 Sekunden, ohne Explosion.
+- Hältst du im Flug die Sprungtaste gedrückt, bekommst du so lange Schub, wie du willst. Er endet beim Loslassen, beim Landen
+  oder ohne Ladung. Das Drücken, mit dem du die Flügel öffnest, zählt noch nicht, drücke danach erneut.
+- Der Schub zieht 20 % stärker als eine Rakete in der Hand, ohne Explosion.
+- Alle 5 Sekunden Schub geht eine Ladung weg. Kurze Schübe werden zusammengezählt, Antippen kostet also keine ganze Ladung.
+  Beim Verlassen der Welt beginnt die Zählung neu.
 - Ein orangefarbener Balken über dem Haltbarkeitsbalken zeigt die Ladung. Der Tooltip nennt die genaue Zahl.
 - Solange sie geladen ist, trägst du zwei Raketen auf dem Rücken, auch das Symbol zeigt sie dann.
-- Im Kreativ-Modus verbrauchen die Schübe keine Ladung.
-- Die Zahl der Schübe pro Rakete steht als `BOOSTS_PER_ROCKET` in `RocketCharge`, Stärke und Dauer stehen als
-  `SPEED_FACTOR` und `FLIGHT_DURATION` in `ArmorRocket`.
+- Im Kreativ-Modus verbraucht der Schub keine Ladung.
+- Die Zahl der Ladungen pro Rakete steht als `BOOSTS_PER_ROCKET` in `RocketCharge`, die Stärke als `SPEED_FACTOR` in
+  `ArmorRocket`, die Dauer je Ladung und beim Raketenstart als `TICKS_PER_CHARGE` und `LAUNCH_TICKS` in `RocketBurn`.
 
 **Raketenstart.** Mit geladener Rüstung startest du per Taste direkt in den Flug, ohne Kette aus Sprung, Doppelsprung und Flügel öffnen.
 
@@ -249,10 +258,10 @@ dazu wie im Spiel die Kosten früherer Ambossarbeiten an beiden Teilen.
 |---|---|
 | `V` am Boden | Kräftiger Absprung, Flügel auf und Schub |
 | `V` im Fall | Sofort Flügel auf und Schub |
-| `V` im Gleitflug | Schub wie mit der Sprungtaste |
+| `V` im Gleitflug | Einmaliger Schub |
 
 - Die Taste lässt sich unter *Optionen > Steuerung* ändern, Kategorie Extra Enchants.
-- Jeder Start kostet eine Ladung. Im Wasser und beim Reiten gibt es keinen Start.
+- Jeder Druck auf `V` gibt einmalig 2,5 Sekunden Schub und kostet eine Ladung. Im Wasser und beim Reiten gibt es keinen Start.
 - Die Richtung bestimmt dein Blick: Schau beim Start nach oben, um schnell an Höhe zu gewinnen.
 
 ## Entwicklung
@@ -270,7 +279,7 @@ gradlew productionClientTest
 
 | Befehl | Zweck |
 |---|---|
-| `build` | Baut `build\libs\extra-enchants-2.4.0.jar` und führt die Unit-Tests aus |
+| `build` | Baut `build\libs\extra-enchants-2.6.0.jar` und führt die Unit-Tests aus |
 | `test` | Unit-Tests der Logik |
 | `runClient` | Startet das Spiel mit dem Mod in einem eigenen Testordner |
 | `runClientGameTest` | Spielt Extra Enchants automatisch im echten Spiel durch, anschließend gegen einen echten dedizierten Server (Beitritt mit Versionsabfrage) |

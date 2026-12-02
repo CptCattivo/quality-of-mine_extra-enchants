@@ -32,6 +32,8 @@ public final class ElytraArmorClientFeature implements Feature {
 	private static final double LAUNCH_VELOCITY = 1.0;
 	private static final RocketLaunch LAUNCH = new RocketLaunch();
 	private static KeyMapping launchKey;
+	/** Der Server hat den Beginn eines gehaltenen Schubs gemeldet bekommen, aber noch nicht das Ende. */
+	private static boolean boosting;
 
 	@Override
 	public void initialize() {
@@ -59,19 +61,20 @@ public final class ElytraArmorClientFeature implements Feature {
 	}
 
 	/**
-	 * Die Sprungtaste wurde in der Luft frisch gedrückt. Gleitet der Spieler schon und hat Ladung, bittet der Client den
-	 * Server um einen Schub. Liefert true, wenn der Tastendruck damit verbraucht ist.
+	 * Die Sprungtaste wurde in der Luft frisch gedrückt. Gleitet der Spieler schon und hat Ladung, beginnt der Schub und
+	 * dauert, bis er sie loslässt. Liefert true, wenn der Tastendruck damit verbraucht ist.
 	 */
 	public static boolean tryRocketBoost(final LocalPlayer player) {
 		if (!player.isFallFlying() || !isCharged(player)) {
 			return false;
 		}
-		ClientPlayNetworking.send(new RocketBoostPayload());
+		send(RocketBoostPayload.Action.HOLD);
+		boosting = true;
 		return true;
 	}
 
 	/**
-	 * Die Taste für den Raketenstart: Im Gleitflug gibt sie Schub wie die Sprungtaste. Sonst startet sie den Flug, am Boden
+	 * Die Taste für den Raketenstart: Im Gleitflug gibt sie einen einmaligen Schub. Sonst startet sie den Flug, am Boden
 	 * mit einem kräftigen Absprung. Gleiten lässt sich erst in der Luft, deshalb folgen Gleitflug und Schub im nächsten Tick.
 	 */
 	private static void handleLaunchKey(final Minecraft minecraft) {
@@ -80,7 +83,8 @@ public final class ElytraArmorClientFeature implements Feature {
 			if (player == null || !isCharged(player) || player.isInLiquid() || player.isPassenger() || player.getAbilities().flying) {
 				continue;
 			}
-			if (tryRocketBoost(player)) {
+			if (player.isFallFlying()) {
+				send(RocketBoostPayload.Action.LAUNCH);
 				continue;
 			}
 			if (player.onGround()) {
@@ -91,16 +95,29 @@ public final class ElytraArmorClientFeature implements Feature {
 		}
 	}
 
-	/** Zu Beginn jedes Ticks des Spielers: Ist er nach dem Raketenstart in der Luft, öffnet er die Flügel und bekommt Schub. */
+	/** Zu Beginn jedes Ticks des Spielers. */
 	public static void tick(final LocalPlayer player) {
+		if (boosting && !(player.isFallFlying() && player.input.keyPresses.jump())) {
+			send(RocketBoostPayload.Action.RELEASE);
+			boosting = false;
+		}
+		takeOff(player);
+	}
+
+	/** Ist der Spieler nach dem Raketenstart in der Luft, öffnet er die Flügel und bekommt Schub. */
+	private static void takeOff(final LocalPlayer player) {
 		if (!LAUNCH.tick(!player.onGround())) {
 			return;
 		}
 		if (player.tryToStartFallFlying()) {
 			// Dasselbe Paket schickt das Spiel, wenn man Elytren per Sprungtaste öffnet
 			player.connection.send(new ServerboundPlayerCommandPacket(player, ServerboundPlayerCommandPacket.Action.START_FALL_FLYING));
-			ClientPlayNetworking.send(new RocketBoostPayload());
+			send(RocketBoostPayload.Action.LAUNCH);
 		}
+	}
+
+	private static void send(final RocketBoostPayload.Action action) {
+		ClientPlayNetworking.send(new RocketBoostPayload(action));
 	}
 
 	private static boolean isCharged(final LocalPlayer player) {
