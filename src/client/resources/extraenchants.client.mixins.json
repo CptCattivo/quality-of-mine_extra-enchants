@@ -3,7 +3,13 @@
 	"package": "de.qualityofmine.extraenchants.mixin",
 	"compatibilityLevel": "JAVA_25",
 	"client": [
-		"LocalPlayerMixin"
+		"ArmedEntityRenderStateMixin",
+		"ClientLevelAccessor",
+		"FirstPersonHandsAndItemsRendererMixin",
+		"HumanoidModelMixin",
+		"LocalPlayerMixin",
+		"MultiPlayerGameModeAccessor",
+		"MultiPlayerGameModeMixin"
 	],
 	"injectors": {
 		"defaultRequire": 1

@@ -1,7 +1,6 @@
 package de.qualityofmine.extraenchants.feature.treefeller;
 
 import de.qualityofmine.extraenchants.Feature;
-import de.qualityofmine.extraenchants.ModEnchantments;
 import de.qualityofmine.extraenchants.feature.harvest.Harvest;
 import java.util.ArrayList;
 import java.util.List;
@@ -47,7 +46,7 @@ public final class TreeFellerFeature implements Feature {
 	}
 
 	private void fell(final ServerLevel level, final ServerPlayer player, final BlockPos cut, final BlockState state) {
-		if (!state.is(BlockTags.LOGS) || !Harvest.isActive(player, ModEnchantments.TREE_FELLER)) {
+		if (!Chopping.isChopping(player, state)) {
 			return;
 		}
 		TreeShape.afterBreaking(cut, pos -> part(level.getBlockState(pos))).ifPresent(fall -> {

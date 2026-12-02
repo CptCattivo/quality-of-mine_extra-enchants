@@ -6,7 +6,8 @@
 		"AnvilMenuMixin",
 		"FireworkRocketEntityMixin",
 		"FoodDataMixin",
-		"PlayerMixin"
+		"PlayerMixin",
+		"ServerPlayerGameModeMixin"
 	],
 	"injectors": {
 		"defaultRequire": 1

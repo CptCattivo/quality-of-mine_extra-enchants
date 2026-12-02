@@ -4,6 +4,7 @@ import de.qualityofmine.extraenchants.Feature;
 import de.qualityofmine.extraenchants.feature.elytraarmor.ElytraArmorClientFeature;
 import de.qualityofmine.extraenchants.feature.handshake.ModHandshakeClientFeature;
 import de.qualityofmine.extraenchants.feature.nightvision.NightVisionClientFeature;
+import de.qualityofmine.extraenchants.feature.treefeller.ChoppingClientFeature;
 import java.util.List;
 import net.fabricmc.api.ClientModInitializer;
 import net.minecraft.client.KeyMapping;
@@ -17,7 +18,8 @@ public final class ExtraEnchantsClient implements ClientModInitializer {
 		List<Feature> features = List.of(
 			new ModHandshakeClientFeature(),
 			new NightVisionClientFeature(),
-			new ElytraArmorClientFeature()
+			new ElytraArmorClientFeature(),
+			new ChoppingClientFeature()
 		);
 		features.forEach(Feature::initialize);
 	}
