@@ -10,6 +10,7 @@
 	"message.qualityofmine.night_vision.on": "Nachtsicht an",
 	"message.qualityofmine.night_vision.off": "Nachtsicht aus",
 	"message.qualityofmine.night_vision.missing": "Dein Helm hat keine Nachtsicht",
+	"message.qualityofmine.night_vision.exhausted": "Dein Helm ist erschöpft. Repariere ihn für Nachtsicht",
 	"key.category.qualityofmine.extraenchants": "Extra Enchants",
 	"item.qualityofmine.elytra_armor": "Elytra-Rüstung",
 	"item.qualityofmine.netherite_elytra_armor": "Netherit-Elytra-Rüstung",

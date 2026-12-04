@@ -21,6 +21,7 @@ import net.minecraft.client.CameraType;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.screens.DeathScreen;
 import net.minecraft.client.gui.screens.inventory.InventoryScreen;
+import net.minecraft.client.renderer.GameRenderer;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.Holder;
@@ -108,6 +109,8 @@ public final class ExtraEnchantsClientGameTest implements FabricClientGameTest {
 	private static final int LURE_TICKS = 200;
 	/** Länger als die Laufzeit des Effekts der Verzauberung, ohne Auffrischen wäre er dann weg. */
 	private static final int NIGHT_VISION_REFRESH_CHECK = 450;
+	/** Länger als ein Abnutzungsintervall von 200 Ticks. */
+	private static final int NIGHT_VISION_EXHAUST_TICKS = 220;
 	private static final int CHOP_TIMEOUT_TICKS = 100;
 	private static final int DESTROY_DELAY_TICKS = 5;
 
@@ -341,6 +344,9 @@ public final class ExtraEnchantsClientGameTest implements FabricClientGameTest {
 
 		context.waitTicks(NIGHT_VISION_REFRESH_CHECK);
 		check(context.computeOnClient(m -> m.player.getEffect(MobEffects.NIGHT_VISION).getDuration()) > 200, "Die Nachtsicht wird vor dem Flackern aufgefrischt");
+		// In gut 455 Ticks fällt die volle Spielzeit 2- oder 3-mal auf ein Intervall von 200 Ticks
+		int worn = server.computeOnServer(s -> player(s).getItemBySlot(EquipmentSlot.HEAD).getDamageValue());
+		check(worn >= 2 && worn <= 3, "Die Nachtsicht kostet alle 10 Sekunden 1 Punkt Haltbarkeit, verbraucht: " + worn);
 
 		context.getInput().pressKey(InputConstants.KEY_N);
 		context.waitTicks(5);
@@ -359,9 +365,45 @@ public final class ExtraEnchantsClientGameTest implements FabricClientGameTest {
 		server.runCommand("effect clear @a");
 		context.waitTicks(5);
 
+		testNightVisionWear(context, server);
+
 		server.runCommand("item replace entity @a armor.head with minecraft:air");
 		context.waitTicks(5);
 		check(!clientHasNightVision(context), "Ohne Helm endet die Nachtsicht");
+	}
+
+	/** Ein Diamanthelm hat 363 Punkte: bis 181 Schaden volle Stärke, ab 327 Schaden Flimmern, bei 362 ist Schluss. */
+	private static void testNightVisionWear(final ClientGameTestContext context, final TestServerContext server) {
+		check(nightVisionStrength(context, server, 100) == 1.0F, "Bis zur Hälfte der Haltbarkeit wirkt die Nachtsicht voll");
+		float weak = nightVisionStrength(context, server, 272);
+		check(weak > 0.6F && weak < 0.75F, "Bei einem Viertel Haltbarkeit ist die Nachtsicht schwächer: " + weak);
+		float flicker = nightVisionStrength(context, server, 345);
+		check(flicker >= 0.19F && flicker <= 0.51F, "Unter 10 Prozent flimmert die Nachtsicht schwach: " + flicker);
+
+		// Ein Trank wirkt trotz abgenutztem Helm voll
+		server.runCommand("effect give @a minecraft:night_vision 60");
+		context.waitTicks(5);
+		check(context.computeOnClient(m -> GameRenderer.nightVisionScale(m.player, 0.0F)) == 1.0F, "Ein Trank wirkt unabhängig vom Helm voll");
+		server.runCommand("effect clear @a");
+
+		// Der letzte Punkt wird nicht verbraucht, der Helm bleibt erhalten
+		server.runCommand("item replace entity @a armor.head with " + nightVisionHelmet(361));
+		context.waitTicks(NIGHT_VISION_EXHAUST_TICKS);
+		check(!clientHasNightVision(context), "Ein erschöpfter Helm gibt keine Nachtsicht mehr");
+		context.waitTicks(NIGHT_VISION_EXHAUST_TICKS);
+		int damage = server.computeOnServer(s -> player(s).getItemBySlot(EquipmentSlot.HEAD).getDamageValue());
+		check(server.computeOnServer(s -> player(s).getItemBySlot(EquipmentSlot.HEAD).is(Items.DIAMOND_HELMET)), "Der Helm geht nicht kaputt");
+		check(damage == 362, "Der letzte Punkt Haltbarkeit bleibt übrig, Schaden: " + damage);
+	}
+
+	private static String nightVisionHelmet(final int damage) {
+		return "minecraft:diamond_helmet[enchantments={\"qualityofmine:night_vision\":1},damage=" + damage + "]";
+	}
+
+	private static float nightVisionStrength(final ClientGameTestContext context, final TestServerContext server, final int damage) {
+		server.runCommand("item replace entity @a armor.head with " + nightVisionHelmet(damage));
+		context.waitTicks(5);
+		return context.computeOnClient(m -> GameRenderer.nightVisionScale(m.player, 0.0F));
 	}
 
 	/** Lädt die Erschöpfung auf das Maximum von 40 und zählt, wie viele Sättigungspunkte dabei verloren gehen. */

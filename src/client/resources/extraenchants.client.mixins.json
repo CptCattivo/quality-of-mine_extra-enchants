@@ -6,6 +6,7 @@
 		"ArmedEntityRenderStateMixin",
 		"ClientLevelAccessor",
 		"FirstPersonHandsAndItemsRendererMixin",
+		"GameRendererMixin",
 		"HumanoidModelMixin",
 		"LocalPlayerMixin",
 		"MultiPlayerGameModeAccessor",

@@ -37,6 +37,14 @@ public final class NightVisionFeature implements Feature {
 		}
 		boolean enabled = !isEnabled(player);
 		player.setAttached(ENABLED, enabled);
-		player.sendOverlayMessage(Component.translatable(enabled ? "message.qualityofmine.night_vision.on" : "message.qualityofmine.night_vision.off"));
+		String message;
+		if (!enabled) {
+			message = "message.qualityofmine.night_vision.off";
+		} else if (NightVisionWear.exhausted(NightVisionWear.helmet(player))) {
+			message = "message.qualityofmine.night_vision.exhausted";
+		} else {
+			message = "message.qualityofmine.night_vision.on";
+		}
+		player.sendOverlayMessage(Component.translatable(message));
 	}
 }
