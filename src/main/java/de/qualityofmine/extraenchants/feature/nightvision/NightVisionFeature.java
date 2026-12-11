@@ -14,11 +14,10 @@ import net.minecraft.world.entity.player.Player;
 
 public final class NightVisionFeature implements Feature {
 	/** Ob der Spieler die Nachtsicht eingeschaltet hat. Gehört zum Spielstand und übersteht den Tod. */
-	private static final AttachmentType<Boolean> ENABLED = AttachmentRegistry.<Boolean>builder()
-		.initializer(() -> true)
-		.persistent(Codec.BOOL)
-		.copyOnDeath()
-		.buildAndRegister(ExtraEnchants.id("night_vision_enabled"));
+	private static final AttachmentType<Boolean> ENABLED = AttachmentRegistry.create(ExtraEnchants.id("night_vision_enabled"), builder -> builder
+			.initializer(() -> true)
+			.persistent(Codec.BOOL)
+			.copyOnDeath());
 
 	public static boolean isEnabled(final Player player) {
 		return player.getAttachedOrElse(ENABLED, true);

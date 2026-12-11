@@ -156,7 +156,10 @@ final class FallingTree {
 		if (!pieces.isEmpty()) {
 			// Die Stämme kommen zuletzt in die Liste, der letzte Block klingt also nach Holz
 			BlockState log = pieces.getLast().state();
-			level.playSound(null, middle.x, middle.y, middle.z, log.getSoundType().getBreakSound(), SoundSource.BLOCKS, 1.5F, 0.6F);
+			Vec3 center = middle;
+			// Seit 26.4 sind Blockgeräusche datengetrieben und können fehlen
+			log.getSounds(level).breakSound()
+				.ifPresent(sound -> level.playSound(null, center.x, center.y, center.z, sound, SoundSource.BLOCKS, 1.5F, 0.6F));
 		}
 		pieces.clear();
 	}

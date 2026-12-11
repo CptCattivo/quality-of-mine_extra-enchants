@@ -27,7 +27,7 @@ Voraussetzungen:
 - Minecraft Java Edition mit dem offiziellen Launcher
 - Java 25 (eine JRE reicht für die Installation)
 
-Das Repository ist privat. Die Installationsdateien `installieren.cmd` und `extra-enchants-2.7.0.jar` werden
+Das Repository ist privat. Die Installationsdateien `installieren.cmd` und `extra-enchants-2.8.0.jar` werden
 direkt weitergegeben, zum Beispiel als ZIP-Datei.
 
 1. **Sichere deine Welten.** Kopiere dazu den Ordner `%APPDATA%\.minecraft\saves` an einen anderen Ort.
@@ -35,7 +35,7 @@ direkt weitergegeben, zum Beispiel als ZIP-Datei.
 3. Entpacke die ZIP-Datei in einen beliebigen Ordner. `installieren.cmd` und die JAR müssen im selben Ordner liegen.
 4. Doppelklicke `installieren.cmd`. Das Skript lädt Fabric selbst herunter. Windows kann dabei vor dem
    unbekannten Skript warnen, dann auf *Weitere Informationen > Trotzdem ausführen* klicken.
-5. Starte den Launcher, wähle das Profil **fabric-loader-26.3** und klicke auf **Spielen**.
+5. Starte den Launcher, wähle das Profil **fabric-loader-26.4** und klicke auf **Spielen**.
 
 Wer das Repository geklont hat, baut die JAR mit `gradlew build`. Das Skript findet sie dann in `build\libs`.
 
@@ -59,14 +59,14 @@ Beide würden dieselben Inhalte anmelden. Die Mod meldet das beim Start mit eine
 
 - **Update:** Neue `installieren.cmd` und neue JAR in einen Ordner legen und das Skript erneut ausführen. Die alte Version dieser Mod wird ersetzt.
   Wer selbst baut, führt vorher `gradlew build` aus.
-- **Deinstallation:** `%APPDATA%\.minecraft\mods\extra-enchants-2.7.0.jar` löschen.
+- **Deinstallation:** `%APPDATA%\.minecraft\mods\extra-enchants-2.8.0.jar` löschen.
 
 Ohne die Mod verschwindet aus einer Welt alles, was zu ihr gehört: die Verzauberungen Schnelligkeit, Heilung, Doppelsprung, Nachtsicht, Sättigung, Baumschubser und Bergmann
 sowie alle Elytra-Rüstungen samt ihren Verzauberungen. Lege sie vorher ab, zum Beispiel in eine Truhe, wenn du die Mod später wieder installieren willst.
 
 ## Server
 
-Die Mod Extra Enchants läuft auf einem Fabric-Server für Minecraft 26.3. **Sie muss auf dem Server und bei allen Spielern installiert
+Die Mod Extra Enchants läuft auf einem Fabric-Server für Minecraft 26.4. **Sie muss auf dem Server und bei allen Spielern installiert
 sein, und zwar in derselben Version.** Ein Spieler ohne sie würde sich mit dem
 Server nicht verstehen. Der Server prüft deshalb beim Beitritt die Version und lehnt andere Spieler mit einer
 Meldung ab, die beide Versionen nennt.
@@ -75,12 +75,12 @@ Meldung ab, die beide Versionen nennt.
    und installiere in den Serverordner (ersetze den Dateinamen durch den des Installers):
 
    ```cmd
-   java -jar fabric-installer-1.1.2.jar server -mcversion 26.3 -loader 0.20.1 -downloadMinecraft
+   java -jar fabric-installer-1.1.2.jar server -mcversion 26.4 -loader 0.20.1 -downloadMinecraft
    ```
 
 2. Starte den Server einmal mit `java -jar fabric-server-launch.jar nogui` und stimme der Mojang-EULA in `eula.txt` zu
    (`eula=true`). Das ist deine Entscheidung als Betreiber.
-3. Kopiere `extra-enchants-2.7.0.jar` in den Ordner `mods` des Servers. Die Fabric API steckt bereits im Mod.
+3. Kopiere `extra-enchants-2.8.0.jar` in den Ordner `mods` des Servers. Die Fabric API steckt bereits im Mod.
 4. Starte den Server neu. Deine Mitspieler installieren den Mod wie oben beschrieben mit `installieren.cmd`.
 
 Das Update läuft genauso: alte JAR im Ordner `mods` des Servers durch die neue ersetzen und alle Mitspieler
@@ -300,7 +300,7 @@ gradlew productionClientTest
 
 | Befehl | Zweck |
 |---|---|
-| `build` | Baut `build\libs\extra-enchants-2.7.0.jar` und führt die Unit-Tests aus |
+| `build` | Baut `build\libs\extra-enchants-2.8.0.jar` und führt die Unit-Tests aus |
 | `test` | Unit-Tests der Logik |
 | `runClient` | Startet das Spiel mit dem Mod in einem eigenen Testordner |
 | `runClientGameTest` | Spielt Extra Enchants automatisch im echten Spiel durch, anschließend gegen einen echten dedizierten Server (Beitritt mit Versionsabfrage) |

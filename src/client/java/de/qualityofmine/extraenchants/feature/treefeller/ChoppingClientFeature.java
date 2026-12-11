@@ -110,7 +110,9 @@ public final class ChoppingClientFeature implements Feature {
 	/** Ein Schlag trifft den Stamm. */
 	private static void hit(final ClientLevel level, final Player player, final Chop chop) {
 		Vec3 center = Vec3.atCenterOf(chop.pos());
-		level.playLocalSound(center.x, center.y, center.z, chop.state().getSoundType().getPlaceSound(), SoundSource.BLOCKS, SOUND_VOLUME, SOUND_PITCH, false);
+		// Seit 26.4 sind Blockgeräusche datengetrieben und können fehlen
+		chop.state().getSounds(level).placeSound()
+			.ifPresent(sound -> level.playLocalSound(center.x, center.y, center.z, sound.value(), SoundSource.BLOCKS, SOUND_VOLUME, SOUND_PITCH, false));
 		for (int i = 0; i < SPLINTERS_PER_STROKE; i++) {
 			level.addBreakingBlockEffects(chop.pos(), player.getDirection().getOpposite(), false);
 		}

@@ -74,7 +74,7 @@ public final class VeinMinerFeature implements Feature {
 			drops.forEach(drop -> Block.popResource(level, origin, drop));
 			// Erfahrung wie beim Abbau von Hand, Behutsamkeit verhindert sie
 			if (!player.preventsBlockDrops()) {
-				state.spawnAfterBreak(level, origin, tool, true);
+				state.spawnAfterBreak(level, origin, tool, true, player);
 			}
 		}
 		Harvest.wearTool(player, vein.size());

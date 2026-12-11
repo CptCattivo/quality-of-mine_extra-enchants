@@ -13,7 +13,6 @@ import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.player.LocalPlayer;
-import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.client.renderer.entity.player.AvatarRenderer;
 import net.minecraft.network.protocol.game.ServerboundPlayerCommandPacket;
 import net.minecraft.world.entity.EquipmentSlot;
@@ -56,8 +55,8 @@ public final class ElytraArmorClientFeature implements Feature {
 		}
 		int left = x + BAR_LEFT;
 		int top = y + BAR_TOP;
-		graphics.fill(RenderPipelines.GUI, left, top, left + BAR_WIDTH, top + 2, BAR_BACKGROUND);
-		graphics.fill(RenderPipelines.GUI, left, top, left + RocketCharge.barWidth(charge, BAR_WIDTH), top + 1, BAR_COLOR);
+		graphics.fill(left, top, left + BAR_WIDTH, top + 2, BAR_BACKGROUND);
+		graphics.fill(left, top, left + RocketCharge.barWidth(charge, BAR_WIDTH), top + 1, BAR_COLOR);
 	}
 
 	/**

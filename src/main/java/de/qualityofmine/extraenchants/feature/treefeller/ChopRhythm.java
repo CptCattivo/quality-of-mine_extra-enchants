@@ -1,7 +1,5 @@
 package de.qualityofmine.extraenchants.feature.treefeller;
 
-import net.minecraft.util.Mth;
-
 /**
  * Teilt den Abbau eines Stamms in Schläge ein. Alles hängt nur am Fortschritt des Abbaus (0 bis 1), deshalb trifft der
  * letzte Schlag immer genau dann, wenn der Stamm bricht, egal wie schnell die Axt ist.
@@ -21,7 +19,7 @@ public final class ChopRhythm {
 
 	/** Wie viele Schläge bei diesem Fortschritt schon getroffen haben. */
 	public static int strokesLanded(final float progress) {
-		return Mth.clamp((int) (progress * STROKES + TOLERANCE), 0, STROKES);
+		return Math.clamp((int) (progress * STROKES + TOLERANCE), 0, STROKES);
 	}
 
 	/** Wie weit die Axt ausgeholt ist: 0 am Stamm, 1 ganz ausgeholt. */
@@ -40,7 +38,7 @@ public final class ChopRhythm {
 
 	/** Übergang aus der Ruhehaltung in die Hackbewegung, während des ersten Ausholens. */
 	public static float blendIn(final float progress) {
-		return smooth(Mth.clamp(progress * STROKES / WOUND_UP, 0.0F, 1.0F));
+		return smooth(Math.clamp(progress * STROKES / WOUND_UP, 0.0F, 1.0F));
 	}
 
 	private static float smooth(final float value) {
