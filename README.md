@@ -15,7 +15,7 @@ unabhängig voneinander.
 | Wide Hotbar | `wide-hotbar` | Item-Leiste mit 11 Plätzen |
 | Sleep Lapse | `sleep-lapse` | Zeitraffer beim Schlafen |
 | Breeding Break | `breeding-break` | Ruhepause nach der Paarung |
-| Pocket Pals | `pocket-pals` | Bälle zum Fangen von Tieren, Gürtel dafür, Köcher für Pfeile und Trankgurt für Tränke |
+| Pocket Pals | `pocket-pals` | Bälle zum Fangen von Tieren und Dorfbewohnern, Gürtel dafür, Köcher für Pfeile und Trankgurt für Tränke |
 | Cart Sorter | `cart-sorter` | Lager, in das Loren ihre Ladung selbst einsortieren, auch in Sammelkisten |
 | Little Touches | `little-touches` | Kleine Verbesserungen wie Doppeltüren, die sich gemeinsam öffnen |
 
