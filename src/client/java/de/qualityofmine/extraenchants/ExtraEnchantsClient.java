@@ -2,7 +2,6 @@ package de.qualityofmine.extraenchants;
 
 import de.qualityofmine.extraenchants.Feature;
 import de.qualityofmine.extraenchants.feature.elytraarmor.ElytraArmorClientFeature;
-import de.qualityofmine.extraenchants.feature.handshake.ModHandshakeClientFeature;
 import de.qualityofmine.extraenchants.feature.nightvision.NightVisionClientFeature;
 import de.qualityofmine.extraenchants.feature.treefeller.ChoppingClientFeature;
 import java.util.List;
@@ -16,7 +15,6 @@ public final class ExtraEnchantsClient implements ClientModInitializer {
 	@Override
 	public void onInitializeClient() {
 		List<Feature> features = List.of(
-			new ModHandshakeClientFeature(),
 			new NightVisionClientFeature(),
 			new ElytraArmorClientFeature(),
 			new ChoppingClientFeature()
